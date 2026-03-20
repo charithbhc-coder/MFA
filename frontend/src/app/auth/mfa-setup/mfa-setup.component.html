@@ -1,0 +1,123 @@
+<div class="setup-shell">
+  <div class="setup-card">
+
+    <!-- Step: Intro -->
+    <ng-container *ngIf="step === 'intro'">
+      <div class="step-icon indigo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path d="M18 3L5 8v10c0 8.3 5.6 15.9 13 18 7.4-2.1 13-9.7 13-18V8L18 3z" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.8"/>
+          <rect x="13" y="15" width="10" height="8" rx="1.5" stroke="#6366f1" stroke-width="1.8"/>
+          <path d="M15 15v-2a3 3 0 0 1 6 0v2" stroke="#6366f1" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <h2 *ngIf="!isForced">Enable Two-Factor Authentication</h2>
+      <h2 *ngIf="isForced" class="text-amber">MFA Required</h2>
+      <p *ngIf="!isForced">Add an extra layer of security to your account. You'll need an authenticator app like <strong>Google Authenticator</strong>, <strong>Authy</strong>, or <strong>Microsoft Authenticator</strong>.</p>
+      <p *ngIf="isForced"><strong>MFA is mandatory for all accounts.</strong> Please set up your authenticator app now to continue in. You'll need <strong>Google Authenticator</strong>, <strong>Authy</strong>, or <strong>Microsoft Authenticator</strong>.</p>
+
+      <div class="steps-preview">
+        <div class="step-item"><span class="num">1</span><span>Install an authenticator app</span></div>
+        <div class="step-item"><span class="num">2</span><span>Scan the QR code shown</span></div>
+        <div class="step-item"><span class="num">3</span><span>Enter the 6-digit verification code</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" (click)="startSetup()" [disabled]="loading">
+          <span *ngIf="!loading">Get Started</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+        <button class="btn-ghost" (click)="cancel()" *ngIf="!isForced">Maybe Later</button>
+      </div>
+    </ng-container>
+
+    <!-- Step: QR Code -->
+    <ng-container *ngIf="step === 'qr' && setup">
+      <div class="step-icon green">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="4" y="4" width="12" height="12" rx="2" stroke="#4ade80" stroke-width="1.8"/>
+          <rect x="20" y="4" width="12" height="12" rx="2" stroke="#4ade80" stroke-width="1.8"/>
+          <rect x="4" y="20" width="12" height="12" rx="2" stroke="#4ade80" stroke-width="1.8"/>
+          <rect x="7" y="7" width="6" height="6" rx="1" fill="#4ade80"/>
+          <rect x="23" y="7" width="6" height="6" rx="1" fill="#4ade80"/>
+          <rect x="7" y="23" width="6" height="6" rx="1" fill="#4ade80"/>
+          <path d="M22 20h4M26 20v4M22 24h2M24 24v2M20 22v2M20 22h2" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>Scan QR Code</h2>
+      <p>Open your authenticator app, tap <strong>Add Account</strong>, then scan this code.</p>
+
+      <div class="qr-wrapper">
+        <img [src]="setup.qrCode" alt="TOTP QR Code" class="qr-image" />
+      </div>
+
+      <div class="manual-key-toggle">
+        <button class="link-btn" (click)="showManualKey = !showManualKey">
+          {{ showManualKey ? '▾ Hide' : '▸ Can\'t scan? Enter key manually' }}
+        </button>
+        <div class="manual-key" *ngIf="showManualKey">
+          <span class="key-label">Secret Key:</span>
+          <code class="key-value">{{ setup.manualKey }}</code>
+          <small>Enter this in your app under "Manual entry"</small>
+        </div>
+      </div>
+
+      <button class="btn-primary full" (click)="step = 'verify'">I've Scanned — Next →</button>
+    </ng-container>
+
+    <!-- Step: Verify -->
+    <ng-container *ngIf="step === 'verify'">
+      <div class="step-icon blue">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="6" y="8" width="24" height="20" rx="3" stroke="#60a5fa" stroke-width="1.8"/>
+          <path d="M12 18h12M12 22h8" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="18" cy="14" r="2" fill="#60a5fa"/>
+        </svg>
+      </div>
+      <h2>Verify Your Code</h2>
+      <p>Enter the 6-digit code currently shown in your authenticator app.</p>
+
+      <div class="verify-input-wrap">
+        <input
+          type="text"
+          class="code-input"
+          [(ngModel)]="verifyCode"
+          placeholder="000000"
+          maxlength="6"
+          inputmode="numeric"
+          (keyup.enter)="confirmSetup()" />
+      </div>
+
+      <div class="error-box" *ngIf="error">
+        <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" stroke="#f87171" stroke-width="1.2" fill="none"/><path d="M7 4v4M7 10v.5" stroke="#f87171" stroke-width="1.2" stroke-linecap="round"/></svg>
+        {{ error }}
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" (click)="confirmSetup()" [disabled]="loading || verifyCode.length < 6">
+          <span *ngIf="!loading">Enable MFA</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+        <button class="btn-ghost" (click)="step = 'qr'">← Back</button>
+      </div>
+    </ng-container>
+
+    <!-- Step: Done -->
+    <ng-container *ngIf="step === 'done'">
+      <div class="success-animation">
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+          <circle cx="36" cy="36" r="34" fill="rgba(74,222,128,0.1)" stroke="#4ade80" stroke-width="2"/>
+          <path d="M22 36l10 10 18-20" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="checkmark"/>
+        </svg>
+      </div>
+      <h2>MFA Enabled!</h2>
+      <p>Your account is now protected with two-factor authentication. You'll need your authenticator app on your next login.</p>
+
+      <div class="success-note">
+        <strong>Keep your authenticator app safe.</strong> If you lose access, contact your HR administrator to regain account access.
+      </div>
+
+      <button class="btn-primary full" (click)="goToDashboard()">Go to Dashboard</button>
+    </ng-container>
+
+  </div>
+</div>

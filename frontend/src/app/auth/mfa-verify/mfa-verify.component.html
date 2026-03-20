@@ -1,0 +1,47 @@
+<div class="mfa-shell">
+  <div class="mfa-card">
+    <div class="shield-icon">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <path d="M24 4L8 10v14c0 9.5 7 18.3 16 21 9-2.7 16-11.5 16-21V10L24 4z" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="2"/>
+        <path d="M18 24l4 4 8-8" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <h2>Two-Factor Authentication</h2>
+    <p>Open your authenticator app and enter the 6-digit code for <strong>HRPortal</strong></p>
+
+    <div class="code-inputs" (paste)="onPaste($event)">
+      <input
+        *ngFor="let d of digits; let i = index"
+        [id]="'digit-' + i"
+        class="digit-input"
+        type="text"
+        inputmode="numeric"
+        maxlength="1"
+        [value]="d"
+        (input)="onDigitInput($event, i)"
+        (keydown)="onDigitKeydown($event, i)"
+        (focus)="onFocus(i)"
+        [class.filled]="d !== ''"
+        [autofocus]="i === 0" />
+    </div>
+
+    <div class="error-box" *ngIf="error">
+      <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="#f87171" stroke-width="1.5" fill="none"/><path d="M8 5v4M8 11v.5" stroke="#f87171" stroke-width="1.5" stroke-linecap="round"/></svg>
+      {{ error }}
+    </div>
+
+    <div class="actions">
+      <button class="btn-verify" (click)="onSubmit()" [disabled]="loading || code.length < 6">
+        <span *ngIf="!loading">Verify & Sign In</span>
+        <span *ngIf="loading" class="spinner"></span>
+      </button>
+      <button class="btn-back" (click)="goBack()">← Back to Login</button>
+    </div>
+
+    <div class="help-text">
+      <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" stroke="#64748b" stroke-width="1.2" fill="none"/><path d="M7 4.5v.5M7 7v3" stroke="#64748b" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Codes refresh every 30 seconds. Supported apps: Google Authenticator, Authy, Microsoft Authenticator.
+    </div>
+  </div>
+</div>

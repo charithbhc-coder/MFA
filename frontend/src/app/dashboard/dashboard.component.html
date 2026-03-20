@@ -1,0 +1,190 @@
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="#6366f1"/>
+            <path d="M8 22v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="10" r="4" stroke="white" stroke-width="2"/>
+          </svg>
+        </div>
+        <span class="brand-name">HRPortal</span>
+      </div>
+      <button class="close-sidebar" (click)="sidebarOpen=false">✕</button>
+    </div>
+
+    <div class="user-badge">
+      <div class="avatar" [style.background]="roleColor + '22'" [style.border-color]="roleColor + '44'">
+        {{ user?.firstName?.charAt(0) }}{{ user?.lastName?.charAt(0) }}
+      </div>
+      <div class="user-info">
+        <p class="user-name">{{ user?.firstName }} {{ user?.lastName }}</p>
+        <span class="role-tag" [style.background]="roleColor + '20'" [style.color]="roleColor">{{ roleLabel }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button
+        *ngFor="let item of visibleNav"
+        class="nav-item"
+        [class.active]="router.url === item.route"
+        (click)="navigate(item.route)">
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+      </button>
+    </nav>
+
+    <div class="mfa-status-badge" *ngIf="user">
+      <div class="mfa-row">
+        <span class="mfa-dot" [class.enabled]="user.mfaEnabled"></span>
+        <span>MFA {{ user.mfaEnabled ? 'Enabled' : 'Disabled' }}</span>
+      </div>
+      <button class="link-btn" (click)="navigate('/mfa-setup')">
+        {{ user.mfaEnabled ? 'Manage →' : 'Enable now →' }}
+      </button>
+    </div>
+
+    <button class="btn-logout" (click)="logout()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Sign Out
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+      <button class="hamburger" (click)="sidebarOpen=true">☰</button>
+      <span class="brand-name">HRPortal</span>
+      <div class="avatar sm" [style.background]="roleColor + '22'">{{ user?.firstName?.charAt(0) }}</div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1>{{ greeting }}, {{ user?.firstName }} 👋</h1>
+        <p>{{ user?.department }} · {{ user?.position }}</p>
+      </div>
+      <div class="header-actions">
+        <div class="last-login" *ngIf="user?.lastLoginAt">
+          Last login: {{ user?.lastLoginAt | date:'MMM d, h:mm a' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- MFA Alert -->
+    <div class="mfa-alert" *ngIf="!user?.mfaEnabled" (click)="navigate('/mfa-setup')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2L2.5 5v6c0 4 2.7 7.5 6.5 8.5C12.8 18.5 15.5 15 15.5 11V5L9 2z" stroke="#f59e0b" stroke-width="1.5"/><path d="M9 7v4M9 13v.5" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span><strong>Your account is not MFA-protected.</strong> Enable two-factor authentication to secure your account.</span>
+      <span class="alert-cta">Enable now →</span>
+    </div>
+
+    <!-- HR/Admin Stats -->
+    <div class="stats-grid" *ngIf="isAdminOrHR">
+      <div class="stat-card">
+        <div class="stat-icon purple">👥</div>
+        <div>
+          <p class="stat-value">{{ stats.employees }}</p>
+          <p class="stat-label">Total Employees</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🛡️</div>
+        <div>
+          <p class="stat-value">{{ stats.mfaEnabled }}</p>
+          <p class="stat-label">MFA Enabled</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">✅</div>
+        <div>
+          <p class="stat-value">{{ stats.activeUsers }}</p>
+          <p class="stat-label">Active Users</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">📋</div>
+        <div>
+          <p class="stat-value">{{ stats.pendingLeaves }}</p>
+          <p class="stat-label">Pending Leaves</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two Column Grid -->
+    <div class="content-grid">
+
+      <!-- Leave Balance (Employees) -->
+      <div class="card" *ngIf="leaves">
+        <div class="card-header">
+          <h3>Leave Balance</h3>
+          <span class="year-badge">2025</span>
+        </div>
+        <div class="leave-bars">
+          <div class="leave-item" *ngFor="let type of ['annual','sick','casual']">
+            <div class="leave-meta">
+              <span class="leave-type">{{ type | titlecase }}</span>
+              <span class="leave-count">{{ leaves.taken[type] }} / {{ leaves.balance[type] }} days used</span>
+            </div>
+            <div class="leave-bar-bg">
+              <div class="leave-bar-fill"
+                [style.width.%]="(leaves.taken[type] / leaves.balance[type]) * 100"
+                [class]="'type-' + type"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payslips -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Payslips</h3>
+          <span class="card-badge">{{ payslips.length }} months</span>
+        </div>
+        <div class="loading-row" *ngIf="loadingPayslips">Loading...</div>
+        <div class="payslip-list" *ngIf="!loadingPayslips">
+          <div class="payslip-row" *ngFor="let p of payslips">
+            <div class="payslip-month">
+              <span class="month-name">{{ p.month }}</span>
+              <span class="status-dot paid">Paid</span>
+            </div>
+            <div class="payslip-amounts">
+              <span class="net">LKR {{ p.netSalary | number }}</span>
+              <span class="gross">Gross: {{ p.grossSalary | number }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card span2">
+        <div class="card-header">
+          <h3>Recent Activity</h3>
+          <button class="link-btn" (click)="navigate(isAdminOrHR ? '/audit-logs' : '/my-activity')">View all →</button>
+        </div>
+        <div class="loading-row" *ngIf="loadingLogs">Loading...</div>
+        <div class="log-list" *ngIf="!loadingLogs">
+          <div class="log-row" *ngFor="let log of recentLogs">
+            <div class="log-severity" [class]="severityClass(log.severity)"></div>
+            <div class="log-content">
+              <span class="log-action">{{ formatAction(log.action) }}</span>
+              <span class="log-email">{{ log.userEmail }}</span>
+            </div>
+            <div class="log-right">
+              <span class="log-result" [class.ok]="log.success" [class.fail]="!log.success">
+                {{ log.success ? '✓' : '✗' }}
+              </span>
+              <span class="log-time">{{ log.createdAt | date:'MMM d, h:mm a' }}</span>
+            </div>
+          </div>
+          <div class="empty-state" *ngIf="recentLogs.length === 0">No recent activity found.</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div>

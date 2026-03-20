@@ -1,0 +1,100 @@
+<div class="login-shell">
+  <div class="login-left">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#6366f1"/>
+          <path d="M8 22v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="10" r="4" stroke="white" stroke-width="2"/>
+        </svg>
+      </div>
+      <span class="brand-name">HRPortal</span>
+    </div>
+
+    <div class="hero-content">
+      <h1>Your people.<br>Your data.<br><span>Protected.</span></h1>
+      <p>Enterprise-grade HR management with multi-factor authentication, role-based access, and complete audit trails.</p>
+
+      <div class="feature-pills">
+        <div class="pill"><span class="dot green"></span>TOTP Authentication</div>
+        <div class="pill"><span class="dot blue"></span>Role-Based Access</div>
+        <div class="pill"><span class="dot purple"></span>Full Audit Logs</div>
+      </div>
+    </div>
+
+    <div class="decorative-rings">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Sign in to your account</h2>
+      <p class="subtitle">Access your HR portal securely</p>
+
+      <!-- Demo Accounts -->
+      <div class="demo-section">
+        <p class="demo-label">Quick demo access:</p>
+        <div class="demo-btns">
+          <button
+            *ngFor="let acc of demoAccounts"
+            class="demo-btn"
+            [class]="'role-' + acc.role"
+            (click)="fillDemo(acc)"
+            type="button">
+            {{ acc.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"><span>or enter credentials</span></div>
+
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+            required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="password"
+              name="password"
+              placeholder="Your password"
+              autocomplete="current-password"
+              required />
+            <button type="button" class="show-pw" (click)="showPassword = !showPassword">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="error-box" *ngIf="error">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#f87171" stroke-width="1.5"/><path d="M8 5v4M8 11v.5" stroke="#f87171" stroke-width="1.5" stroke-linecap="round"/></svg>
+          {{ error }}
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="loading">
+          <span *ngIf="!loading">Sign in</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+      </form>
+
+      <p class="mfa-note">
+        🔐 MFA-protected accounts will require a 6-digit authenticator code after login.
+      </p>
+    </div>
+  </div>
+</div>
