@@ -31,7 +31,6 @@ export class DashboardComponent implements OnInit {
     { label: 'Employees', icon: '👥', route: '/employees', roles: [UserRole.ADMIN, UserRole.HR_MANAGER] },
     { label: 'Audit Logs', icon: '📋', route: '/audit-logs', roles: [UserRole.ADMIN, UserRole.HR_MANAGER] },
     { label: 'My Activity', icon: '🕐', route: '/my-activity', roles: [UserRole.ADMIN, UserRole.HR_MANAGER, UserRole.EMPLOYEE] },
-    { label: 'MFA Setup', icon: '🔐', route: '/mfa-setup', roles: [UserRole.ADMIN, UserRole.HR_MANAGER, UserRole.EMPLOYEE] },
   ];
 
   constructor(
