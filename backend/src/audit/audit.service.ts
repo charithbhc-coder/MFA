@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, FindOptionsWhere, ILike } from 'typeorm';
 import { AuditLog, AuditAction, AuditSeverity } from './entities/audit-log.entity';
+import { User } from '../users/entities/user.entity';
 import { Request } from 'express';
 
 export interface CreateAuditLogDto {
@@ -37,6 +38,8 @@ export class AuditService {
   constructor(
     @InjectRepository(AuditLog)
     private auditRepository: Repository<AuditLog>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
   ) {}
 
   async log(dto: CreateAuditLogDto): Promise<AuditLog> {
@@ -108,12 +111,24 @@ export class AuditService {
       failedLogins,
       mfaEvents,
       criticalEvents,
+      employeesCount,
+      mfaEnabledCount,
+      activeUsersCount,
     ] = await Promise.all([
       this.auditRepository.count(),
       this.auditRepository.count({ where: { createdAt: Between(today, new Date()) } }),
       this.auditRepository.count({ where: { action: AuditAction.LOGIN_FAILED } }),
       this.auditRepository.count({ where: { action: AuditAction.MFA_ENABLED } }),
       this.auditRepository.count({ where: { severity: AuditSeverity.CRITICAL } }),
+      this.userRepository.count({ where: { isActive: true } }),
+      this.userRepository.count({ where: { mfaEnabled: true } }),
+      this.auditRepository
+        .createQueryBuilder('log')
+        .select('COUNT(DISTINCT log.userId)', 'count')
+        .where('log.createdAt >= :today', { today })
+        .andWhere('log.action = :action', { action: AuditAction.LOGIN_SUCCESS })
+        .getRawOne()
+        .then(r => parseInt(r.count || '0')),
     ]);
 
     // Actions breakdown
@@ -139,6 +154,9 @@ export class AuditService {
       failedLogins,
       mfaEvents,
       criticalEvents,
+      employeesCount,
+      mfaEnabledCount,
+      activeUsersCount,
       actionsBreakdown,
       recentFailures,
     };

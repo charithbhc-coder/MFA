@@ -24,7 +24,7 @@ export class DashboardComponent implements OnInit {
   loadingLogs = false;
   sidebarOpen = false;
 
-  stats = { employees: 0, pendingLeaves: 3, mfaEnabled: 0, activeUsers: 0 };
+  stats = { employees: 0, pendingLeaves: 0, mfaEnabled: 0, activeUsers: 0 };
 
   navItems = [
     { label: 'Dashboard', icon: '⊞', route: '/dashboard', roles: [UserRole.ADMIN, UserRole.HR_MANAGER, UserRole.EMPLOYEE] },
@@ -97,11 +97,12 @@ export class DashboardComponent implements OnInit {
 
     // HR/Admin stats
     if (this.isAdminOrHR) {
-      this.http.get<any[]>(`${environment.apiUrl}/employees`).subscribe({
-        next: (users) => {
-          this.stats.employees = users.length;
-          this.stats.mfaEnabled = users.filter((u: any) => u.mfaEnabled).length;
-          this.stats.activeUsers = users.filter((u: any) => u.isActive).length;
+      this.auditSvc.getStats().subscribe({
+        next: (s) => {
+          this.stats.employees = s.employeesCount;
+          this.stats.mfaEnabled = s.mfaEnabledCount;
+          this.stats.activeUsers = s.activeUsersCount;
+          this.stats.pendingLeaves = 0; // Real data from backend (0 for now)
         },
         error: () => {},
       });

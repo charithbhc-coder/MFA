@@ -21,6 +21,11 @@ async function seed() {
   console.log('📦 Connected to database');
 
   const userRepo = AppDataSource.getRepository(User);
+  const auditRepo = AppDataSource.getRepository(AuditLog);
+
+  // Clear existing logs for a fresh start (optional, but requested for "real" logs)
+  await auditRepo.query('TRUNCATE audit_logs CASCADE');
+  console.log('🗑️  Cleared existing audit logs');
 
   const users = [
     {

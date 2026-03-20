@@ -97,6 +97,9 @@ export interface AuditStats {
   failedLogins: number;
   mfaEvents: number;
   criticalEvents: number;
+  employeesCount: number;
+  mfaEnabledCount: number;
+  activeUsersCount: number;
   actionsBreakdown: { action: string; count: string }[];
   recentFailures: AuditLog[];
 }
